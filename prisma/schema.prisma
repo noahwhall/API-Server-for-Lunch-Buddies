@@ -1,0 +1,32 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                Int       @id @default(autoincrement())
+  name              String
+  email             String    @unique
+  createdAt         DateTime  @default(now())
+  requestedBookings Booking[] @relation("RequesterBookings")
+  buddyBookings     Booking[] @relation("BuddyBookings")
+}
+
+model Booking {
+  id          Int       @id @default(autoincrement())
+  date        String
+  requesterId Int
+  buddyId     Int
+  createdAt   DateTime  @default(now())
+  cancelledAt DateTime?
+  requester   User      @relation("RequesterBookings", fields: [requesterId], references: [id])
+  buddy       User      @relation("BuddyBookings", fields: [buddyId], references: [id])
+
+  @@index([date])
+  @@index([requesterId, date])
+  @@index([buddyId, date])
+}
